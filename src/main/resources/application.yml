@@ -1,0 +1,39 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: bff-gateway
+
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            # GOING LIVE: Set KEYCLOAK_URL on your server (e.g., https://auth.yourdomain.com)
+            issuer-uri: ${KEYCLOAK_URL:http://localhost:8080}/realms/core-realm
+        registration:
+          keycloak-client:
+            provider: keycloak
+            client-id: bff-gateway-client
+            # GOING LIVE: Set KEYCLOAK_SECRET securely on the server
+            client-secret: ${KEYCLOAK_SECRET:WZNT94ll4ylTtkK3XvSQt5Il3ZygW3e1}
+            scope: openid, profile
+            authorization-grant-type: authorization_code
+
+  data:
+    redis:
+      # GOING LIVE: Set REDIS_HOST to your production Redis container
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+
+  cloud:
+    gateway:
+      default-filters:
+        - TokenRelay
+      routes:
+        - id: internal-api
+          # GOING LIVE: Set API_URL to your backend's internal Docker network IP
+          uri: ${API_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/**
